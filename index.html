@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>香港賽馬煉金術 — 離線策略與 Y 公式組注系統</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --card-alt: #f8fafc;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --primary: #0f766e;
+    --primary-hover: #0d5e58;
+    --primary-soft: #ccfbf1;
+    --accent: #b45309;
+    --accent-soft: #fef3c7;
+    --danger: #b91c1c;
+    --danger-soft: #fee2e2;
+    --info: #1d4ed8;
+    --info-soft: #dbeafe;
+    --role-d: #b91c1c;
+    --role-d-bg: #fee2e2;
+    --role-b: #0f766e;
+    --role-b-bg: #ccfbf1;
+    --role-c: #1d4ed8;
+    --role-c-bg: #dbeafe;
+    --role-x: #475569;
+    --role-x-bg: #e2e8f0;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #115e59 100%);
+    color: #fff;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .header-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  header .sub {
+    margin: 2px 0 0;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+  }
+  .badge-offline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 16px;
+    display: grid;
+    gap: 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button {
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    cursor: pointer;
+    background: #fff;
+    color: var(--text);
+    transition: background 0.15s, border-color 0.15s, transform 0.05s;
+  }
+  button:hover { background: var(--card-alt); border-color: #cbd5e1; }
+  button:active { transform: translateY(1px); }
+  button.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  button.primary:hover { background: var(--primary-hover); }
+  button.accent {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: #fcd34d;
+  }
+  button.accent:hover { background: #fde68a; }
+  button.danger-outline {
+    color: var(--danger);
+    border-color: #fecaca;
+    background: #fff;
+  }
+  button.danger-outline:hover { background: var(--danger-soft); }
+  button.sm { padding: 4px 8px; font-size: 0.78rem; }
+
+  .source-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-radius: 8px;
+    font-size: 0.8rem;
+  }
+  .source-links .sl-label {
+    font-weight: 700;
+    color: var(--primary);
+    margin-right: 2px;
+  }
+  .source-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .source-chip:hover {
+    border-color: var(--primary);
+    background: #ccfbf1;
+    color: #115e59;
+  }
+  .sl-copy {
+    padding: 2px 7px;
+    font-size: 0.72rem;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--muted);
+  }
+  .bm-box {
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    font-size: 0.8rem;
+  }
+  .bm-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .bm-title {
+    font-weight: 700;
+    color: #92400e;
+  }
+  .bm-drag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #b45309;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: grab;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+  }
+  .bm-drag:hover { background: #92400e; }
+  .bm-steps {
+    margin: 6px 0 0;
+    color: #78350f;
+    font-size: 0.76rem;
+    line-height: 1.45;
+  }
+  textarea {
+    width: 100%;
+    min-height: 150px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Microsoft JhengHei", monospace;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    resize: vertical;
+    background: #fcfdfe;
+    color: var(--text);
+  }
+  textarea:focus, input:focus, select:focus {
+    outline: 2px solid #5eead4;
+    border-color: var(--primary);
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  label.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  select, input[type="number"], input[type="text"] {
+    font: inherit;
+    font-size: 0.86rem;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+  }
+  .hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin: 6px 0 0;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .kpi {
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .kpi .k-label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+  .kpi .k-val { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
+  .kpi .k-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+  .verdict-box {
+    margin-top: 12px;
+    border-radius: 10px;
+    padding: 12px 14px;
+    border-left: 5px solid var(--primary);
+    background: #f0fdfa;
+    font-size: 0.88rem;
+  }
+  .verdict-box.gold { border-left-color: #d97706; background: #fffbeb; }
+  .verdict-box.warn { border-left-color: #b91c1c; background: #fef2f2; }
+  .verdict-box.info { border-left-color: #1d4ed8; background: #eff6ff; }
+  .verdict-box strong { display: block; margin-bottom: 2px; font-size: 0.94rem; }
+
+  .odds-bar {
+    display: flex;
+    height: 16px;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 12px 0 6px;
+    background: #e2e8f0;
+  }
+  .bar-od1 { background: #dc2626; transition: width 0.25s; }
+  .bar-od2 { background: #d97706; transition: width 0.25s; }
+  .bar-od3 { background: #334155; transition: width 0.25s; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    min-width: 680px;
+  }
+  th, td {
+    padding: 7px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th {
+    background: var(--card-alt);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.76rem;
+    position: sticky;
+    top: 0;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .pill-od1 { background: #fee2e2; color: #991b1b; }
+  .pill-od2 { background: #fef3c7; color: #92400e; }
+  .pill-od3 { background: #e2e8f0; color: #334155; }
+  .flag {
+    display: inline-block;
+    padding: 1px 6px;
+    margin-right: 4px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    background: #eff6ff;
+    color: #1e40af;
+  }
+  .flag.warn { background: #fef3c7; color: #92400e; }
+  .flag.hot { background: #fce7f3; color: #9d174d; }
+
+  .role-btn-group {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .role-btn {
+    padding: 2px 7px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #64748b;
+  }
+  .role-btn.active-D { background: var(--role-d); color: #fff; border-color: var(--role-d); }
+  .role-btn.active-B { background: var(--role-b); color: #fff; border-color: var(--role-b); }
+  .role-btn.active-C { background: var(--role-c); color: #fff; border-color: var(--role-c); }
+  .role-btn.active-X { background: var(--role-x); color: #fff; border-color: var(--role-x); }
+  .role-btn.active-SKIP { background: #f1f5f9; color: #94a3b8; border-color: #cbd5e1; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.84rem;
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .check-item input { margin-top: 3px; }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  .tab {
+    background: var(--card-alt);
+    color: var(--muted);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .tab.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  .ticket-output {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+  .summary-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    font-size: 0.84rem;
+  }
+  .summary-strip strong { color: var(--primary); }
+  .chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+  .q-chip {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: #fff;
+  }
+  .q-chip.kept { border-color: #99f6e4; background: #f0fdfa; color: #115e59; }
+  .q-chip.excl { border-color: #fecaca; background: #fef2f2; color: #991b1b; text-decoration: line-through; opacity: 0.82; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>香港賽馬煉金術 — 離線策略與 Y 公式組注系統</h1>
+      <p class="sub">貼上網頁排位表與獨贏賠率 → 自動判讀賠率結構、執行系統刪除法、展開 Y₁ / Y₂ 拆票</p>
+    </div>
+    <span class="badge-offline">● 完全離線運作（無須連網）</span>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- Step 1: Data Input -->
+  <section class="card">
+    <h2 class="card-title">
+      <span><span class="step-num">1</span>貼上排位與賠率資料</span>
+      <span class="btn-row">
+        <button type="button" class="accent" id="btnSample1">測試數據 1：沙田爆冷局 (od₁=4, od₂=7)</button>
+        <button type="button" id="btnSample2">測試數據 2：跑馬地少熱局 (od₁=3)</button>
+        <button type="button" class="danger-outline sm" id="btnClear">清空</button>
+      </span>
+    </h2>
+
+    <div class="meta-grid">
+      <label class="field">馬場
+        <select id="metaVenue">
+          <option value="ST">沙田 (ST)</option>
+          <option value="HV">跑馬地 (HV)</option>
+        </select>
+      </label>
+      <label class="field">班次
+        <select id="metaClass">
+          <option value="4">第四班</option>
+          <option value="5">第五班</option>
+          <option value="3">第三班</option>
+          <option value="2">第二班</option>
+          <option value="1">第一班 / 分級賽</option>
+        </select>
+      </label>
+      <label class="field">場次
+        <input type="text" id="metaRaceNo" value="第 3 場" placeholder="例如：第 3 場">
+      </label>
+      <label class="field">od₁ / od₂ 分界賠率
+        <input type="number" id="thOd1" value="10" step="0.5" min="2" max="30">
+      </label>
+      <label class="field">od₂ / od₃ 分界賠率
+        <input type="number" id="thOd2" value="20" step="1" min="5" max="100">
+      </label>
+      <label class="field">單注金額 (HK$)
+        <input type="number" id="unitBet" value="10" step="10" min="10" max="10000">
+      </label>
+    </div>
+
+    <div class="source-links">
+      <span class="sl-label">必抓頁面（只貼這頁即可）：</span>
+      <a class="source-chip" style="border-color:#0f766e;background:#ccfbf1;color:#115e59;" href="https://bet.hkjc.com/ch/racing/wp/" target="_blank" rel="noopener noreferrer">★ 即時獨贏賠率 ↗</a>
+      <button type="button" class="sl-copy" data-copy-url="https://bet.hkjc.com/ch/racing/wp/">複製</button>
+      <span class="sl-label" style="margin-left:6px;color:#475569;">僅供參考（不必貼）：</span>
+      <a class="source-chip" href="https://racing.hkjc.com/zh-hk/local/information/racecard" target="_blank" rel="noopener noreferrer">排位表 ↗</a>
+      <a class="source-chip" href="https://bet.hkjc.com/ch/racing/ff/" target="_blank" rel="noopener noreferrer">四連環賠率 ↗</a>
+      <a class="source-chip" href="https://racing.hkjc.com/racing/information/chinese/Racing/Localresults.aspx" target="_blank" rel="noopener noreferrer">賽後對獎 ↗</a>
+    </div>
+
+    <div class="bm-box">
+      <div class="bm-top">
+        <span class="bm-title">書籤小工具（免裝軟體・自動清洗馬會表格）：</span>
+        <span class="btn-row">
+          <a id="bmDragLink" class="bm-drag" title="把這顆按鈕拖曳到瀏覽器的書籤列">抓馬會賠率（拖曳到書籤列）</a>
+          <button type="button" class="sm" id="btnCopyBookmarklet">複製書籤程式碼</button>
+        </span>
+      </div>
+      <p class="bm-steps">用法：① 把上方橘色按鈕拖到瀏覽器書籤列（或按「複製書籤程式碼」手動新增書籤）→ ② 打開馬會「即時獨贏賠率」或「排位表」網頁，點一下書籤即自動抓出乾淨表格 → ③ 回到這裡點輸入框直接按 Ctrl+V（貼上即自動分析，免再點按鈕）。</p>
+    </div>
+
+    <textarea id="rawInput" placeholder="直接從馬會網頁、Excel 或馬經表格複製貼上，支援 Tab / 空白 / 逗號分隔，會自動跳過標題列！&#10;&#10;支援格式範例：&#10;完整：馬號  馬名  檔位  負磅  騎師  練馬師  評分  賠率&#10;極簡：1  海嵐一號  3.5  或  1  3.5"></textarea>
+
+    <div class="btn-row" style="margin-top: 10px; justify-content: space-between;">
+      <p class="hint" style="margin:0;">提示：系統會自動辨識「馬號」與「獨贏賠率（預設最後一欄數字）」；若網頁格式較亂，也可在下方解析表格內直接修改賠率或勾選領放馬。</p>
+      <span class="btn-row">
+        <button type="button" class="accent" id="btnPasteAnalyze">一鍵貼上並分析</button>
+        <button type="button" class="primary" id="btnParse">解析並分析這場賽事</button>
+      </span>
+    </div>
+  </section>
+
+  <!-- Step 2: Odds Structure & Filter Verdict -->
+  <section class="card" id="secStructure">
+    <h2 class="card-title">
+      <span><span class="step-num">2</span>賠率結構與場次過濾器</span>
+      <span id="parseBadge" class="hint" style="margin:0;"></span>
+    </h2>
+    <div id="structureBody" class="empty-state">請先按上方「測試數據」或貼上資料後點擊「解析並分析這場賽事」。</div>
+  </section>
+
+  <!-- Step 3: Runners Table & D/B/C/X Assignment -->
+  <section class="card" id="secRunners">
+    <h2 class="card-title">
+      <span><span class="step-num">3</span>參賽馬匹解析與 D / B / C / X 分級</span>
+      <span class="btn-row">
+        <button type="button" class="sm" id="btnAutoY2">按賠率重設為 Y₂ (1D2B2C+X)</button>
+        <button type="button" class="sm" id="btnAutoY1">按賠率重設為 Y₁ (2D2B+X)</button>
+        <button type="button" class="sm" id="btnSortOdds">按賠率排序</button>
+        <button type="button" class="sm" id="btnSortNo">按馬號排序</button>
+      </span>
+    </h2>
+    <div id="runnersBody" class="empty-state">尚無已解析的馬匹資料。</div>
+  </section>
+
+  <!-- Step 4: Deletion Engine & Y Formula Ticket Builder -->
+  <div class="two-col">
+    <section class="card">
+      <h2 class="card-title"><span><span class="step-num">4</span>系統刪除法（連贏 Q 過濾）</span></h2>
+      <div class="check-list">
+        <label class="check-item">
+          <input type="checkbox" id="chkBigNo" checked>
+          <span><strong>大號不合（雙馬號 &gt; 10）</strong><br><span class="hint">回測兩季顯示排除區段虧損顯著大於平均 (-47.4%)</span></span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" id="chkWideDraw" checked>
+          <span><strong>大號不合（雙外檔 &gt; 10）</strong><br><span class="hint">兩匹馬同時抽到 11 檔或以外，回測虧損 -35.3%</span></span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" id="chkCrossOnly">
+          <span><strong>異行相配（強制跨行）</strong><br><span class="hint">排除同一賠率層組合（註：回測顯示 od₁+od₁ 命中率高，僅作爆冷模式使用）</span></span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" id="chkSumFilter">
+          <span><strong>和值平衡（沙田偏向 13 附近）</strong><br><span class="hint">僅保留兩匹馬號總和落在 9–17 區間的組合</span></span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" id="chkKeepH1" checked>
+          <span><strong>素質優先（保留 1 號馬）</strong><br><span class="hint">包含 1 號馬的組合不受「和值」或「異行」誤刪</span></span>
+        </label>
+      </div>
+      <div id="deletionSummary" style="margin-top: 14px;"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">
+        <span><span class="step-num">5</span>Y 公式組注與拆票展開</span>
+        <span class="btn-row">
+          <button type="button" class="primary sm" id="btnCopyTickets">複製注單</button>
+        </span>
+      </h2>
+      <div class="tabs" id="poolTabs">
+        <button type="button" class="tab active" data-pool="ff">四連環 (Y₂ 結構)</button>
+        <button type="button" class="tab" data-pool="qt">四重彩 (D 固定首名)</button>
+        <button type="button" class="tab" data-pool="q">連贏 Q (套用刪除法)</button>
+        <button type="button" class="tab" data-pool="tc">三重彩 (D 固定首名)</button>
+      </div>
+      <div id="ticketStats" class="summary-strip">尚未產生注單。</div>
+      <div id="ticketOutput" class="ticket-output">請先載入賽事資料...</div>
+      <p class="hint" id="disciplineNote"></p>
+    </section>
+  </div>
+
+</main>
+
+<div id="toast" class="toast">已複製到剪貼簿</div>
+
+<script>
+const SAMPLE_1 = `馬號\t馬名\t檔位\t負磅\t騎師\t練馬師\t評分\t賠率
+1\t海嵐一號\t1\t123\t潘明輝\t葉楚航\t58\t3.5
+2\t銀豐神駒\t5\t133\t韋達\t吳定強\t58\t9.1
+3\t喜愛自由\t4\t133\t郭能\t姚本輝\t58\t22
+4\t雄心速龍\t11\t132\t潘頓\t高伯新\t57\t13
+5\t勝利專家\t8\t132\t祈普敦\t約翰摩亞\t57\t13
+6\t歡喜心\t10\t127\t柏寶\t蔡約翰\t52\t56
+7\t萬里威揚\t14\t125\t梁家俊\t容天鵬\t52\t19
+8\t本事\t7\t127\t莫雷拉\t賀賢\t52\t8.9
+9\t魅力知寶\t9\t126\t麥偉利\t文家良\t51\t17
+10\t好叻仔\t2\t126\t田泰安\t鄭俊偉\t51\t6.1
+11\t怪獸都市\t13\t121\t李寶利\t何良\t46\t14
+12\t知道勝\t12\t113\t巫顯東\t沈集成\t45\t13
+13\t電訊太神\t6\t118\t黎海榮\t呂健威\t43\t46
+14\t永高\t3\t117\t史卓豐\t李易達\t42\t16`;
+
+const SAMPLE_2 = `馬號\t馬名\t檔位\t負磅\t騎師\t練馬師\t評分\t賠率
+1\t幸福分享\t2\t128\t潘頓\t告東尼\t91\t1.8
+2\t文藝學家\t3\t128\t郭能\t高伯新\t91\t19
+3\t喜蓮彩星\t9\t127\t柏寶\t約翰摩亞\t90\t41
+4\t翠龍\t1\t126\t莫雷拉\t蔡約翰\t89\t3.9
+5\t比卡超\t6\t116\t黃俊\t霍利時\t89\t38
+6\t海利多\t5\t123\t祈普敦\t沈集成\t86\t34
+7\t威信\t7\t123\t沈拿\t沈集成\t86\t6.2
+8\t非常堅\t4\t117\t潘明輝\t告東尼\t85\t26
+9\t英明神駒\t8\t118\t田泰安\t苗禮德\t81\t14`;
+
+let state = {
+  runners: [],
+  sortMode: 'odds',
+  activePool: 'ff',
+  formulaMode: 'Y2',
+  actualHint: ''
+};
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function getBucket(odds) {
+  if (!odds || odds <= 1.0) return 'od3';
+  const t1 = parseFloat(document.getElementById('thOd1').value) || 10;
+  const t2 = parseFloat(document.getElementById('thOd2').value) || 20;
+  if (odds < t1) return 'od1';
+  if (odds < t2) return 'od2';
+  return 'od3';
+}
+
+function parseRawText(text) {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const parsed = [];
+  const headerKeywords = /^(馬號|horse|no\.?|編號|排位)/i;
+
+  for (const line of lines) {
+    if (headerKeywords.test(line)) continue;
+    const cleanedLine = line.replace(/\([A-Z]\d{3}\)/g, '').replace(/\(-\d+\)/g, '');
+    // Split by tab first if tabs exist, else comma, else whitespace
+    let parts;
+    if (cleanedLine.includes('\t')) {
+      parts = cleanedLine.split('\t').map(s => s.trim()).filter(s => s !== '');
+    } else if (cleanedLine.includes(',')) {
+      parts = cleanedLine.split(',').map(s => s.trim()).filter(s => s !== '');
+    } else {
+      parts = cleanedLine.split(/\s+/).map(s => s.trim()).filter(Boolean);
+    }
+    if (parts.length < 2) continue;
+
+    // First token must be horse number (1..16)
+    const noMatch = parts[0].match(/^(\d{1,2})\.?$/);
+    if (!noMatch) continue;
+    const horseNo = parseInt(noMatch[1], 10);
+    if (horseNo < 1 || horseNo > 24) continue;
+
+    let name = '', draw = null, weight = null, jockey = '', trainer = '', rating = null, odds = null;
+
+    if (parts.length >= 8) {
+      // Standard full table: no, name, draw, weight, jockey, trainer, rating, odds
+      name = parts[1];
+      draw = toInt(parts[2]);
+      weight = toFloat(parts[3]);
+      jockey = parts[4];
+      trainer = parts[5];
+      rating = toInt(parts[6]);
+      odds = toFloat(parts[parts.length - 1]);
+    } else if (parts.length === 2) {
+      odds = toFloat(parts[1]);
+      name = `馬 #${horseNo}`;
+    } else {
+      // Flexible: find name (non-numeric) and last valid numeric as odds
+      odds = toFloat(parts[parts.length - 1]);
+      const nonNums = parts.slice(1, parts.length - 1).filter(p => isNaN(Number(p)));
+      const nums = parts.slice(1, parts.length - 1).map(p => Number(p)).filter(n => !isNaN(n));
+      name = nonNums[0] || `馬 #${horseNo}`;
+      jockey = nonNums[1] || '';
+      trainer = nonNums[2] || '';
+      if (nums.length >= 1 && nums[0] >= 1 && nums[0] <= 16) draw = nums[0];
+      if (nums.length >= 2 && nums[1] >= 100 && nums[1] <= 145) weight = nums[1];
+      if (nums.length >= 3) rating = nums[2];
+    }
+
+    const hasValidOdds = (odds !== null && odds > 1.0);
+    if (!hasValidOdds) odds = 0;
+    // Skip duplicate horse numbers
+    if (parsed.some(r => r.horseNo === horseNo)) continue;
+
+    parsed.push({
+      horseNo,
+      name: name || `馬 #${horseNo}`,
+      draw,
+      weight,
+      jockey,
+      trainer,
+      rating,
+      odds,
+      isLeader: false,
+      isGreyBox: false,
+      role: 'SKIP'
+    });
+  }
+  return parsed;
+}
+
+function toInt(s) {
+  const n = parseInt(String(s).replace(/[^0-9-]/g, ''), 10);
+  return isNaN(n) ? null : n;
+}
+function toFloat(s) {
+  const n = parseFloat(String(s).replace(/[^0-9.]/g, ''));
+  return isNaN(n) ? null : n;
+}
+
+function autoAssignRoles(mode) {
+  state.formulaMode = mode;
+  const sorted = [...state.runners].sort((a, b) => (a.odds || 999) - (b.odds || 999));
+  sorted.forEach((r, idx) => {
+    if (mode === 'Y2') {
+      if (idx === 0) r.role = 'D';
+      else if (idx <= 2) r.role = 'B';
+      else if (idx <= 4) r.role = 'C';
+      else if (idx <= 6) r.role = 'X';
+      else r.role = 'SKIP';
+    } else {
+      if (idx <= 1) r.role = 'D';
+      else if (idx <= 3) r.role = 'B';
+      else if (idx <= 6) r.role = 'X';
+      else r.role = 'SKIP';
+    }
+  });
+}
+
+function renderAll() {
+  if (!state.runners.length) {
+    document.getElementById('parseBadge').textContent = '';
+    document.getElementById('structureBody').innerHTML = '<div class="empty-state">請先按上方「測試數據」或貼上資料後點擊「解析並分析這場賽事」。</div>';
+    document.getElementById('runnersBody').innerHTML = '<div class="empty-state">尚無已解析的馬匹資料。</div>';
+    document.getElementById('deletionSummary').innerHTML = '';
+    document.getElementById('ticketStats').textContent = '尚未產生注單。';
+    document.getElementById('ticketOutput').textContent = '請先載入賽事資料...';
+    document.getElementById('disciplineNote').textContent = '';
+    return;
+  }
+  renderStructure();
+  renderRunners();
+  renderDeletion();
+  renderTickets();
+}
+
+function renderStructure() {
+  const c = { od1: 0, od2: 0, od3: 0 };
+  state.runners.forEach(r => c[getBucket(r.odds)]++);
+  const total = state.runners.length;
+  const venue = document.getElementById('metaVenue').value;
+  const rClass = document.getElementById('metaClass').value;
+  const raceNo = document.getElementById('metaRaceNo').value || '本場';
+  const leaders = state.runners.filter(r => r.isLeader);
+
+  let clsName = '觀望／中性局', clsClass = 'info', advice = '場次結構中性，建議依「10 元探索檔」小額測試或只跟心水膽。';
+  if (c.od1 === 4 && c.od2 > 4) {
+    clsName = '大茶飯重點爆冷局（od₁ = 4 且 od₂ > 4）';
+    clsClass = 'gold';
+    advice = '完全符合書中重點出擊訊號。兩季歷史回測中，此類賽事連贏中位數最高 ($323.2)，Y₂ 四重彩結構亦呈正回報。建議重點佈局跨行拖冷！';
+  } else if (c.od1 === 4) {
+    clsName = '混亂爆冷局（od₁ = 4）';
+    clsClass = '';
+    advice = '書中標記的爆冷高發局，半冷及冷馬入位機率高。可考慮用 Y₂ 四連環結構以 D 膽跨拖 B / C / X。';
+  } else if (c.od1 > 4) {
+    clsName = '多熱分立局（od₁ > 4）';
+    clsClass = 'warn';
+    advice = '熱門馬過多難以取捨，容易淪為「贏粒糖、輸間廠」的糖廠遊戲。兩季回測顯示 57.1% 連贏集中在 od₁ 熱門圈，建議列為「0 元咖啡場」忍手觀望。';
+  } else if (c.od1 <= 3) {
+    clsName = '少熱聚焦局（od₁ ≤ 3）';
+    clsClass = 'info';
+    advice = '熱門較少且層次分明。可聚焦於強膽，小注連贏或 Y₁ 結構，避免過度散拖浪費注碼。';
+  }
+
+  const classNote = (rClass === '4' || rClass === '5')
+    ? '四五班弱組較易出現變數與冷門，符合書中篩場方向。'
+    : (rClass === '1' || rClass === '2') ? '高班次實力接近，隨機性較大，建議保守控制注碼。' : '';
+  const missingOddsCount = state.runners.filter(r => !r.odds || r.odds <= 1.0).length;
+  if (missingOddsCount > 0) {
+    clsName = '已載入排位表（尚未含即時賠率）';
+    clsClass = 'warn';
+    advice = `目前有 ${missingOddsCount} 匹馬尚未填入獨贏賠率。請到「即時獨贏賠率」網頁點書籤抓取，或直接在下方表格填入賠率，系統就會自動判讀 od₁/od₂/od₃ 結構。`;
+  }
+  const lsNote = leaders.length === 1
+    ? `已標記 Lone Speed（單一快放）：#${leaders[0].horseNo} ${leaders[0].name}。`
+    : (leaders.length >= 2 ? `已標記 ${leaders.length} 匹前領馬，需留意快步速利後上。` : '');
+
+  document.getElementById('parseBadge').textContent = `已解析 ${total} 匹馬（${venue === 'ST' ? '沙田' : '跑馬地'}・${raceNo}）`;
+
+  const html = `
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="k-label">賠率結構 (od₁ / od₂ / od₃)</div>
+        <div class="k-val">${c.od1} / ${c.od2} / ${c.od3}</div>
+        <div class="k-sub">總出賽馬匹：${total} 匹</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">od₁ 熱門 (&lt;${document.getElementById('thOd1').value})</div>
+        <div class="k-val" style="color:#b91c1c">${c.od1} 匹</div>
+        <div class="k-sub">佔比 ${(c.od1/total*100).toFixed(0)}%</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">od₂ 半冷 (${document.getElementById('thOd1').value}–${document.getElementById('thOd2').value})</div>
+        <div class="k-val" style="color:#b45309">${c.od2} 匹</div>
+        <div class="k-sub">佔比 ${(c.od2/total*100).toFixed(0)}%</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">od₃ 冷門 (≥${document.getElementById('thOd2').value})</div>
+        <div class="k-val" style="color:#334155">${c.od3} 匹</div>
+        <div class="k-sub">佔比 ${(c.od3/total*100).toFixed(0)}%</div>
+      </div>
+    </div>
+    <div class="odds-bar">
+      <div class="bar-od1" style="width:${(c.od1/total*100).toFixed(1)}%"></div>
+      <div class="bar-od2" style="width:${(c.od2/total*100).toFixed(1)}%"></div>
+      <div class="bar-od3" style="width:${(c.od3/total*100).toFixed(1)}%"></div>
+    </div>
+    <div class="legend">
+      <span><span class="dot" style="background:#dc2626"></span>od₁ 熱門</span>
+      <span><span class="dot" style="background:#d97706"></span>od₂ 半冷</span>
+      <span><span class="dot" style="background:#334155"></span>od₃ 冷門</span>
+      ${state.actualHint ? `<span style="margin-left:auto;color:#0f766e;font-weight:700;">${state.actualHint}</span>` : ''}
+    </div>
+    <div class="verdict-box ${clsClass}">
+      <strong>${clsName}</strong>
+      ${advice} ${classNote} ${lsNote}
+    </div>
+  `;
+  document.getElementById('structureBody').innerHTML = html;
+}
+
+function renderRunners() {
+  const list = [...state.runners].sort((a, b) =>
+    state.sortMode === 'odds' ? a.odds - b.odds : a.horseNo - b.horseNo
+  );
+
+  const rowsHtml = list.map(r => {
+    const b = getBucket(r.odds);
+    const flags = [];
+    if (r.horseNo === 1) flags.push('<span class="flag">1號素質優先</span>');
+    if (r.horseNo > 10) flags.push('<span class="flag warn">大號&gt;10</span>');
+    if (r.draw && r.draw > 10) flags.push('<span class="flag warn">外檔&gt;10</span>');
+    if (r.rating !== null && r.rating === 52 && r.odds >= 10) flags.push('<span class="flag hot">52分潛在插班</span>');
+    if (r.isLeader) flags.push('<span class="flag hot">前領/Lone Speed</span>');
+    if (r.isGreyBox) flags.push('<span class="flag">灰箱異動</span>');
+
+    const roles = ['D', 'B', 'C', 'X', 'SKIP'];
+    const roleBtns = roles.map(rl => {
+      const label = rl === 'SKIP' ? '略' : rl;
+      const cls = r.role === rl ? `role-btn active-${rl}` : 'role-btn';
+      return `<button type="button" class="${cls}" data-action="role" data-no="${r.horseNo}" data-role="${rl}">${label}</button>`;
+    }).join('');
+
+    return `
+      <tr>
+        <td><strong>${r.horseNo}</strong></td>
+        <td>${escapeHtml(r.name)}</td>
+        <td>${r.draw ?? '-'}</td>
+        <td>${r.weight ?? '-'}</td>
+        <td>${escapeHtml(r.jockey || '-')}</td>
+        <td>${escapeHtml(r.trainer || '-')}</td>
+        <td>${r.rating ?? '-'}</td>
+        <td><input type="number" step="0.1" min="1.1" value="${r.odds}" data-action="odds" data-no="${r.horseNo}" style="width:68px;padding:3px 6px;font-size:0.82rem;"></td>
+        <td><span class="pill pill-${b}">${b}</span></td>
+        <td><div class="role-btn-group">${roleBtns}</div></td>
+        <td>
+          <label style="margin-right:8px;font-size:0.75rem;cursor:pointer;"><input type="checkbox" data-action="leader" data-no="${r.horseNo}" ${r.isLeader ? 'checked' : ''}> 前領</label>
+          <label style="font-size:0.75rem;cursor:pointer;"><input type="checkbox" data-action="grey" data-no="${r.horseNo}" ${r.isGreyBox ? 'checked' : ''}> 異動</label>
+        </td>
+        <td>${flags.join('') || '<span class="hint">—</span>'}</td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('runnersBody').innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>馬號</th><th>馬名</th><th>檔位</th><th>負磅</th><th>騎師</th><th>練馬師</th><th>評分</th><th>獨贏賠率</th><th>分層</th><th>Y 公式分級</th><th>人工訊號</th><th>自動標記</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function getFilteredQuinellas(basePairs) {
+  const chkBig = document.getElementById('chkBigNo').checked;
+  const chkWide = document.getElementById('chkWideDraw').checked;
+  const chkCross = document.getElementById('chkCrossOnly').checked;
+  const chkSum = document.getElementById('chkSumFilter').checked;
+  const chkH1 = document.getElementById('chkKeepH1').checked;
+  const byNo = Object.fromEntries(state.runners.map(r => [r.horseNo, r]));
+
+  const kept = [], excl = [];
+  for (const [a, b] of basePairs) {
+    const ra = byNo[a], rb = byNo[b];
+    if (!ra || !rb) continue;
+    const reasons = [];
+    const hasH1 = (a === 1 || b === 1);
+    if (chkBig && a > 10 && b > 10) reasons.push('雙馬號>10');
+    if (chkWide && ra.draw && rb.draw && ra.draw > 10 && rb.draw > 10) reasons.push('雙外檔>10');
+    if (chkCross && getBucket(ra.odds) === getBucket(rb.odds) && !(chkH1 && hasH1)) reasons.push('同行');
+    if (chkSum && (a + b < 9 || a + b > 17) && !(chkH1 && hasH1)) reasons.push(`和值${a+b}`);
+
+    if (reasons.length) excl.push({ a, b, reasons });
+    else kept.push({ a, b });
+  }
+  return { kept, excl };
+}
+
+function buildYPairsForQ() {
+  const D = state.runners.filter(r => r.role === 'D').map(r => r.horseNo);
+  const B = state.runners.filter(r => r.role === 'B').map(r => r.horseNo);
+  const C = state.runners.filter(r => r.role === 'C').map(r => r.horseNo);
+  const X = state.runners.filter(r => r.role === 'X').map(r => r.horseNo);
+  const legs = [...B, ...C, ...X];
+  const seen = new Set();
+  const pairs = [];
+  const add = (u, v) => {
+    if (u === v) return;
+    const p = u < v ? [u, v] : [v, u];
+    const k = p.join('-');
+    if (!seen.has(k)) { seen.add(k); pairs.push(p); }
+  };
+  if (D.length >= 2) add(D[0], D[1]);
+  for (const d of D) {
+    for (const l of legs) add(d, l);
+  }
+  return pairs;
+}
+
+function renderDeletion() {
+  const basePairs = buildYPairsForQ();
+  const { kept, excl } = getFilteredQuinellas(basePairs);
+  const unit = parseFloat(document.getElementById('unitBet').value) || 10;
+  const saved = excl.length * unit;
+
+  const keptChips = kept.map(p => `<span class="q-chip kept">${p.a}-${p.b} (和${p.a+p.b})</span>`).join('');
+  const exclChips = excl.map(p => `<span class="q-chip excl" title="${p.reasons.join(', ')}">${p.a}-${p.b} (${p.reasons.join('/')})</span>`).join('');
+
+  document.getElementById('deletionSummary').innerHTML = `
+    <div class="summary-strip">
+      <span>基礎 Y 連贏組合：<strong>${basePairs.length}</strong> 注</span>
+      <span>保留：<strong>${kept.length}</strong> 注</span>
+      <span>刪除：<strong style="color:#b91c1c">${excl.length}</strong> 注</span>
+      <span>節省：<strong>$${saved.toLocaleString()}</strong></span>
+    </div>
+    <div class="hint">已保留組合：</div>
+    <div class="chip-list">${keptChips || '<span class="hint">無（請先設定至少 1 匹 D 膽與配腳）</span>'}</div>
+    ${excl.length ? `<div class="hint" style="margin-top:8px;">已排除組合：</div><div class="chip-list">${exclChips}</div>` : ''}
+  `;
+}
+
+function combinations(arr, k) {
+  const res = [];
+  function go(start, path) {
+    if (path.length === k) { res.push([...path]); return; }
+    for (let i = start; i < arr.length; i++) {
+      path.push(arr[i]);
+      go(i + 1, path);
+      path.pop();
+    }
+  }
+  go(0, []);
+  return res;
+}
+
+function permutations(arr) {
+  if (arr.length <= 1) return [arr];
+  const res = [];
+  for (let i = 0; i < arr.length; i++) {
+    const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+    for (const p of permutations(rest)) res.push([arr[i], ...p]);
+  }
+  return res;
+}
+
+function renderTickets() {
+  const unit = parseFloat(document.getElementById('unitBet').value) || 10;
+  const D = state.runners.filter(r => r.role === 'D').map(r => r.horseNo);
+  const B = state.runners.filter(r => r.role === 'B').map(r => r.horseNo);
+  const C = state.runners.filter(r => r.role === 'C').map(r => r.horseNo);
+  const X = state.runners.filter(r => r.role === 'X').map(r => r.horseNo);
+  const byNo = Object.fromEntries(state.runners.map(r => [r.horseNo, r]));
+  const nameOf = no => `#${no} ${byNo[no]?.name || ''}`.trim();
+
+  const pool = state.activePool;
+  let ticketCount = 0, text = '', summary = '';
+
+  if (pool === 'ff' || pool === 'qt') {
+    const d0 = D[0];
+    const ffSetMap = new Map();
+    let structureLines = [];
+    if (d0 && B.length >= 2 && C.length >= 2) {
+      const [B1, B2] = B;
+      const [C1, C2] = C;
+      const groups = [
+        [d0, B1, B2, [C1, C2, ...X]],
+        [d0, B1, C1, [B2, C2, ...X]],
+        [d0, B1, C2, [B2, C1, ...X]],
+        [d0, B2, C1, [B1, C2, ...X]],
+        [d0, B2, C2, [B1, C1, ...X]],
+      ];
+      structureLines = groups.map(([a, b, c, legs]) =>
+        `三膽 [${a}, ${b}, ${c}] 拖 [${legs.join(', ')}]`
+      );
+      for (const [a, b, c, legs] of groups) {
+        for (const l of legs) {
+          const s = [a, b, c, l].sort((x, y) => x - y);
+          ffSetMap.set(s.join('-'), s);
+        }
+      }
+    } else if (d0) {
+      const allLegs = [...B, ...C, ...X];
+      structureLines = [`單膽 [${d0}] 配 [${allLegs.join(', ')}]（建議設齊 1D + 2B + 2C 以啟用完整 Y₂ 結構）`];
+      for (const c3 of combinations(allLegs, 3)) {
+        const s = [d0, ...c3].sort((x, y) => x - y);
+        ffSetMap.set(s.join('-'), s);
+      }
+    }
+
+    const ffList = Array.from(ffSetMap.values());
+    if (pool === 'ff') {
+      ticketCount = ffList.length;
+      summary = `四連環 (去重複)：<strong>${ticketCount}</strong> 注｜單注 $${unit}｜總成本：<strong>$${(ticketCount * unit).toLocaleString()}</strong>`;
+      text = `【Y₂ 四連環五路拖法】\nD膽: ${D.map(nameOf).join(', ') || '未選'}\nB次強: ${B.map(nameOf).join(', ') || '未選'}\nC第三: ${C.map(nameOf).join(', ') || '未選'}\nX配腳: ${X.map(nameOf).join(', ') || '無'}\n\n` +
+        structureLines.join('\n') +
+        `\n\n【展開去重複注單 (${ticketCount} 注)】\n` +
+        ffList.map(s => s.join(' - ')).join('\n');
+    } else {
+      const qtList = [];
+      for (const s of ffList) {
+        const others = s.filter(x => x !== d0);
+        for (const p of permutations(others)) qtList.push([d0, ...p]);
+      }
+      ticketCount = qtList.length;
+      summary = `四重彩 (D 固定首名)：<strong>${ticketCount}</strong> 注｜單注 $${unit}｜總成本：<strong>$${(ticketCount * unit).toLocaleString()}</strong>`;
+      text = `【Y₂ 四重彩（${d0 ? `#${d0} 固定第一名` : '未設 D 膽'}）】\n共由 ${ffList.length} 組四連環展開為 ${ticketCount} 注：\n\n` +
+        qtList.slice(0, 120).map(s => s.join(' > ')).join('\n') +
+        (qtList.length > 120 ? `\n...（尚餘 ${qtList.length - 120} 注）` : '');
+    }
+  } else if (pool === 'q') {
+    const basePairs = buildYPairsForQ();
+    const { kept, excl } = getFilteredQuinellas(basePairs);
+    ticketCount = kept.length;
+    summary = `連贏 Q (已套用刪除法)：<strong>${ticketCount}</strong> 注（刪去 ${excl.length} 注）｜總成本：<strong>$${(ticketCount * unit).toLocaleString()}</strong>`;
+    text = `【Y 公式連贏注單 (${ticketCount} 注)】\n` +
+      kept.map(p => `${p.a} - ${p.b}  (${byNo[p.a]?.name || ''} + ${byNo[p.b]?.name || ''})`).join('\n');
+  } else if (pool === 'tc') {
+    const d0 = D[0];
+    const legs = [...B, ...C, ...X];
+    const tcList = [];
+    if (d0 && legs.length >= 2) {
+      for (const [a, b] of combinations(legs, 2)) {
+        tcList.push([d0, a, b], [d0, b, a]);
+      }
+    }
+    ticketCount = tcList.length;
+    summary = `三重彩 (D 固定首名)：<strong>${ticketCount}</strong> 注｜單注 $${unit}｜總成本：<strong>$${(ticketCount * unit).toLocaleString()}</strong>`;
+    text = `【三重彩（${d0 ? `#${d0} 固定第一名` : '未設 D 膽'}）】\n配腳：${legs.join(', ')}\n\n` +
+      tcList.map(s => s.join(' > ')).join('\n');
+  }
+
+  document.getElementById('ticketStats').innerHTML = summary;
+  document.getElementById('ticketOutput').textContent = ticketCount ? text : '請在步驟 3 指定至少 1 匹 D 膽及足夠的 B / C / X 配腳。';
+
+  // Four-tier discipline note
+  const totalCost = ticketCount * unit;
+  let tier = '';
+  if (unit <= 10) tier = '目前為「第二檔（10 元探索期）」：以驗證選膽模型與紀錄損益為主，避免過度加注。';
+  else if (unit <= 100) tier = '目前為「第三檔（100 元實戰期）」：僅在 od₁=4 等優勢場次出擊，單日出大牌後應即刻鎖利離場。';
+  else tier = '目前為「第四檔（1,000 元以上高階期）」：須確保已有長期正回報實測紀錄，切忌場場出擊。';
+  document.getElementById('disciplineNote').textContent = `紀律提醒：${tier}（本場預計投入 $${totalCost.toLocaleString()}）`;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+}
+
+// Event bindings
+document.getElementById('btnSample1').addEventListener('click', () => {
+  document.getElementById('metaVenue').value = 'ST';
+  document.getElementById('metaClass').value = '4';
+  document.getElementById('metaRaceNo').value = '第 3 場 (2017-06-18 真實賽果)';
+  document.getElementById('rawInput').value = SAMPLE_1;
+  state.runners = parseRawText(SAMPLE_1);
+  state.actualHint = '真實賽果參考：1-5-10-4（四重彩 $45,340 / 連贏 $316）';
+  autoAssignRoles('Y2');
+  renderAll();
+  showToast('已載入沙田爆冷局測試數據');
+});
+
+document.getElementById('btnSample2').addEventListener('click', () => {
+  document.getElementById('metaVenue').value = 'HV';
+  document.getElementById('metaClass').value = '2';
+  document.getElementById('metaRaceNo').value = '第 5 場 (2018-06-27 真實賽果)';
+  document.getElementById('rawInput').value = SAMPLE_2;
+  state.runners = parseRawText(SAMPLE_2);
+  state.actualHint = '真實賽果參考：1-4-2-7（四重彩 $999 / 連贏 $33）';
+  autoAssignRoles('Y2');
+  renderAll();
+  showToast('已載入跑馬地少熱局測試數據');
+});
+
+document.getElementById('btnClear').addEventListener('click', () => {
+  document.getElementById('rawInput').value = '';
+  state.runners = [];
+  state.actualHint = '';
+  renderAll();
+});
+
+document.getElementById('btnParse').addEventListener('click', () => {
+  const txt = document.getElementById('rawInput').value;
+  const parsed = parseRawText(txt);
+  if (!parsed.length) {
+    showToast('解析失敗，請檢查是否包含「馬號」與「賠率」');
+    return;
+  }
+  state.runners = parsed;
+  state.actualHint = '';
+  autoAssignRoles(state.formulaMode);
+  renderAll();
+  showToast(`成功解析 ${parsed.length} 匹馬`);
+});
+
+document.getElementById('btnAutoY2').addEventListener('click', () => {
+  if (!state.runners.length) return;
+  autoAssignRoles('Y2');
+  renderAll();
+  showToast('已重設為 Y₂ (1D2B2C+X)');
+});
+
+document.getElementById('btnAutoY1').addEventListener('click', () => {
+  if (!state.runners.length) return;
+  autoAssignRoles('Y1');
+  renderAll();
+  showToast('已重設為 Y₁ (2D2B+X)');
+});
+
+document.getElementById('btnSortOdds').addEventListener('click', () => {
+  state.sortMode = 'odds';
+  renderRunners();
+});
+document.getElementById('btnSortNo').addEventListener('click', () => {
+  state.sortMode = 'no';
+  renderRunners();
+});
+
+// Delegated events inside runner table
+document.getElementById('runnersBody').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-action="role"]');
+  if (!btn) return;
+  const no = parseInt(btn.dataset.no, 10);
+  const role = btn.dataset.role;
+  const r = state.runners.find(x => x.horseNo === no);
+  if (!r) return;
+  r.role = role;
+  renderRunners();
+  renderDeletion();
+  renderTickets();
+});
+
+document.getElementById('runnersBody').addEventListener('change', e => {
+  const el = e.target;
+  const no = parseInt(el.dataset.no, 10);
+  const r = state.runners.find(x => x.horseNo === no);
+  if (!r) return;
+  if (el.dataset.action === 'odds') {
+    const v = parseFloat(el.value);
+    if (!isNaN(v) && v > 1.0) r.odds = v;
+  } else if (el.dataset.action === 'leader') {
+    r.isLeader = el.checked;
+  } else if (el.dataset.action === 'grey') {
+    r.isGreyBox = el.checked;
+  }
+  renderAll();
+});
+
+// Live re-render on config & deletion checkboxes
+['metaVenue', 'metaClass', 'metaRaceNo', 'thOd1', 'thOd2', 'unitBet',
+ 'chkBigNo', 'chkWideDraw', 'chkCrossOnly', 'chkSumFilter', 'chkKeepH1'].forEach(id => {
+  document.getElementById(id).addEventListener('change', renderAll);
+  document.getElementById(id).addEventListener('input', () => {
+    if (id === 'metaRaceNo' || id === 'unitBet' || id === 'thOd1' || id === 'thOd2') renderAll();
+  });
+});
+
+// Pool tabs
+document.getElementById('poolTabs').addEventListener('click', e => {
+  const tab = e.target.closest('button[data-pool]');
+  if (!tab) return;
+  state.activePool = tab.dataset.pool;
+  document.querySelectorAll('#poolTabs .tab').forEach(t => t.classList.toggle('active', t === tab));
+  renderTickets();
+});
+
+// Bookmarklet code for HKJC odds/racecard pages (extracts clean TSV without ads/place odds)
+const BOOKMARKLET_SRC = `(function(){
+  function clean(t){return (t||'').replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').replace(/\([A-Z]\d{3}\)/g,'').replace(/\(-\d+\)/g,'').trim();}
+  function isNum(s){return /^\d+(\.\d+)?$/.test(s);}
+  function isHorseNo(s){return /^\d{1,2}$/.test(s) && parseInt(s,10)>=1 && parseInt(s,10)<=16;}
+  var rows=[], seen={}, hasOdds=false;
+
+  function tryTable(tb){
+    var trs=Array.prototype.slice.call(tb.rows||[]);
+    if(trs.length<4) return;
+    var idx={no:-1,name:-1,draw:-1,wt:-1,jockey:-1,trainer:-1,rating:-1,win:-1};
+    var matchedHeader=false;
+    for(var r=0;r<Math.min(4,trs.length);r++){
+      var cells=Array.prototype.map.call(trs[r].cells,function(c){return clean(c.innerText);});
+      var j=cells.join(' ');
+      if(/馬匹編號|馬號|編號|^No\.?\b/i.test(j) && /馬名|Horse/i.test(j)){
+        matchedHeader=true;
+        cells.forEach(function(h,i){
+          if(/馬匹編號|馬號|編號|^No\.?$/i.test(h) && idx.no<0) idx.no=i;
+          else if(/馬名|Horse/i.test(h) && idx.name<0) idx.name=i;
+          else if(/檔位|檔|Draw/i.test(h) && idx.draw<0) idx.draw=i;
+          else if(/負磅|實際負磅|Wt/i.test(h) && idx.wt<0) idx.wt=i;
+          else if(/騎師|Jockey/i.test(h) && idx.jockey<0) idx.jockey=i;
+          else if(/練馬師|Trainer/i.test(h) && idx.trainer<0) idx.trainer=i;
+          else if(/^評分$|Rating/i.test(h) && idx.rating<0) idx.rating=i;
+          else if(/獨贏|^Win$/i.test(h) && idx.win<0) idx.win=i;
+        });
+      }
+    }
+    var localRows=[];
+    trs.forEach(function(tr){
+      var cells=Array.prototype.map.call(tr.cells,function(c){return clean(c.innerText);});
+      if(cells.length<3) return;
+      var noStr=idx.no>=0 && cells[idx.no] ? cells[idx.no] : cells[0];
+      if(!isHorseNo(noStr)) return;
+      var no=parseInt(noStr,10);
+      if(seen[no]) return;
+      var name=(idx.name>=0 && cells[idx.name]) ? cells[idx.name] : '';
+      if(!name){
+        for(var k=1;k<Math.min(5,cells.length);k++){
+          if(cells[k] && !isNum(cells[k]) && !/^[\d\/\-]+$/.test(cells[k]) && cells[k].length>=2){name=cells[k];break;}
+        }
+      }
+      if(!name || /^其他$|^Field$|^馬名$/i.test(name)) return;
+      var draw=(idx.draw>=0 && cells[idx.draw] && /^\d{1,2}$/.test(cells[idx.draw])) ? cells[idx.draw] : '-';
+      var wt=(idx.wt>=0 && cells[idx.wt] && /^\d{3}$/.test(cells[idx.wt])) ? cells[idx.wt] : '-';
+      var jk=(idx.jockey>=0 && cells[idx.jockey]) ? cells[idx.jockey] : '-';
+      var trn=(idx.trainer>=0 && cells[idx.trainer]) ? cells[idx.trainer] : '-';
+      var rtg=(idx.rating>=0 && cells[idx.rating] && /^\d{1,3}$/.test(cells[idx.rating])) ? cells[idx.rating] : '-';
+      var winOdds='';
+      if(idx.win>=0 && cells[idx.win] && isNum(cells[idx.win]) && parseFloat(cells[idx.win])>1.0){
+        winOdds=cells[idx.win];
+      } else if(matchedHeader && idx.win<0 && /bet\.hkjc\.com/i.test(location.hostname)){
+        var tailNums=cells.slice(-3).filter(function(x){return isNum(x)&&parseFloat(x)>1.0;});
+        if(tailNums.length>=2) winOdds=tailNums[tailNums.length-2];
+        else if(tailNums.length===1) winOdds=tailNums[0];
+      }
+      if(winOdds) hasOdds=true;
+      localRows.push({no:no, line:[no,name,draw,wt,jk,trn,rtg,winOdds||'0'].join('\t')});
+    });
+    if(localRows.length>=4){
+      localRows.forEach(function(r){if(!seen[r.no]){seen[r.no]=1;rows.push(r.line);}});
+    }
+  }
+
+  var tables=Array.prototype.slice.call(document.querySelectorAll('table'));
+  tables.sort(function(a,b){return (b.rows?b.rows.length:0)-(a.rows?a.rows.length:0);});
+  tables.forEach(tryTable);
+
+  if(rows.length<4){
+    var roleRows=document.querySelectorAll('[role="row"], .racecard-row, .odds-row, .runner-row');
+    roleRows.forEach(function(el){
+      var parts=clean(el.innerText).split(' ').filter(Boolean);
+      if(parts.length<3 || !isHorseNo(parts[0])) return;
+      var no=parseInt(parts[0],10);
+      if(seen[no]) return;
+      var name=parts[1];
+      if(!name || isNum(name) || /^其他$|^Field$/i.test(name)) return;
+      var nums=parts.slice(2).filter(function(x){return isNum(x)&&parseFloat(x)>1.0;});
+      var winOdds=nums.length>=2?nums[nums.length-2]:(nums[0]||'0');
+      if(parseFloat(winOdds)>1.0) hasOdds=true;
+      seen[no]=1;
+      rows.push([no,name,'-','-','-','-','-',winOdds].join('\t'));
+    });
+  }
+
+  var msg='', bg='#0f766e';
+  if(rows.length>=4){
+    var out='馬號\t馬名\t檔位\t負磅\t騎師\t練馬師\t評分\t賠率\n'+rows.join('\n');
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(out).catch(function(){});}
+    var ta=document.createElement('textarea');ta.value=out;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);
+    msg=hasOdds
+      ? '已複製 '+rows.length+' 匹馬排位與獨贏賠率！回離線工具按「一鍵貼上並分析」'
+      : '已複製 '+rows.length+' 匹馬排位（此頁無賠率，貼上後請補填賠率或改至即時賠率頁抓取）';
+  } else {
+    bg='#b91c1c';
+    msg='找不到排位／賠率表格，請確認表格已載入完成並點選單一場次。';
+  }
+  var tip=document.createElement('div');
+  tip.textContent=msg;
+  tip.style.cssText='position:fixed;top:16px;right:16px;z-index:2147483647;background:'+bg+';color:#fff;padding:12px 16px;border-radius:10px;font:700 14px/1.4 sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:420px;';
+  document.body.appendChild(tip);
+  setTimeout(function(){tip.remove();},4500);
+})();`;
+const BOOKMARKLET_URI = 'javascript:' + encodeURIComponent(BOOKMARKLET_SRC.replace(/\n\s*/g, ''));
+
+const bmLinkEl = document.getElementById('bmDragLink');
+if (bmLinkEl) {
+  bmLinkEl.setAttribute('href', BOOKMARKLET_URI);
+  bmLinkEl.addEventListener('click', e => {
+    e.preventDefault();
+    showToast('請把這顆橘色按鈕「拖曳」到瀏覽器書籤列，或改按右側「複製書籤程式碼」');
+  });
+}
+
+document.getElementById('btnCopyBookmarklet').addEventListener('click', () => {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(BOOKMARKLET_URI).then(() => showToast('已複製書籤程式碼！在瀏覽器新增書籤並貼到「網址」欄即可')).catch(() => fallbackCopy(BOOKMARKLET_URI));
+  } else {
+    fallbackCopy(BOOKMARKLET_URI);
+  }
+});
+
+document.getElementById('btnPasteAnalyze').addEventListener('click', async () => {
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      showToast('瀏覽器不支援自動讀取剪貼簿，請點輸入框按 Ctrl+V 後再點解析');
+      document.getElementById('rawInput').focus();
+      return;
+    }
+    const text = await navigator.clipboard.readText();
+    if (!text || !text.trim()) {
+      showToast('剪貼簿是空的，請先到馬會網頁點書籤抓取資料');
+      return;
+    }
+    document.getElementById('rawInput').value = text;
+    const parsed = parseRawText(text);
+    if (!parsed.length) {
+      showToast('已貼上文字，但未偵測到有效馬號與賠率（請確認是否包含獨贏賠率）');
+      return;
+    }
+    state.runners = parsed;
+    state.actualHint = '';
+    autoAssignRoles(state.formulaMode);
+    renderAll();
+    showToast(`一鍵貼上成功！已解析 ${parsed.length} 匹馬`);
+  } catch (err) {
+    showToast('請直接按 Ctrl+V，貼上後會自動立即分析！');
+    const ta = document.getElementById('rawInput');
+    ta.focus();
+    ta.select();
+  }
+});
+
+// Auto-parse immediately on Ctrl+V paste into textarea
+document.getElementById('rawInput').addEventListener('paste', () => {
+  setTimeout(() => {
+    const txt = document.getElementById('rawInput').value;
+    const parsed = parseRawText(txt);
+    if (parsed.length) {
+      state.runners = parsed;
+      state.actualHint = '';
+      autoAssignRoles(state.formulaMode);
+      renderAll();
+      showToast(`已自動解析 ${parsed.length} 匹馬！`);
+    }
+  }, 30);
+});
+
+// Copy source URLs
+document.querySelectorAll('button[data-copy-url]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const url = btn.dataset.copyUrl;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => showToast('已複製網址')).catch(() => fallbackCopy(url));
+    } else {
+      fallbackCopy(url);
+    }
+  });
+});
+
+// Copy tickets with fallback
+document.getElementById('btnCopyTickets').addEventListener('click', () => {
+  const text = document.getElementById('ticketOutput').textContent;
+  if (!text || text.startsWith('請先')) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast('注單已複製到剪貼簿')).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+});
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast('注單已複製到剪貼簿');
+  } catch (err) {
+    showToast('無法自動複製，請手動選取文字複製');
+  }
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>
